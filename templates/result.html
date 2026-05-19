@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Результат{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="mb-3">Результат теста</h2>
+    <p><strong>Тест:</strong> {{ attempt.test.title }}</p>
+    <p><strong>Учащийся:</strong> {{ attempt.student.username }}</p>
+    <p><strong>Набрано:</strong> {{ '%.2f'|format(attempt.score) }} / {{ '%.2f'|format(attempt.total) }}</p>
+    <p><strong>Процент:</strong> {{ '%.1f'|format(percent) }}%</p>
+    <p><strong>Дата завершения:</strong> {{ attempt.completed_at }}</p>
+
+    {% if current_user.role == 'student' %}
+      <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary">К списку тестов</a>
+    {% else %}
+      <a href="{{ url_for('attempt_details', attempt_id=attempt.id) }}" class="btn btn-info">Подробности попытки</a>
+      <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">К дашборду</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

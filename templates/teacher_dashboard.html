@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет учителя{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 gap-3">
+  <div>
+    <h2 class="mb-1">Кабинет учителя</h2>
+    <p class="text-muted mb-0">Создавайте тесты и смотрите результаты.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="{{ url_for('create_test') }}">Создать тест</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('all_attempts') }}">Все попытки</a>
+  </div>
+</div>
+
+{% if tests %}
+  <div class="row g-3">
+    {% for test in tests %}
+      <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <h5 class="mb-1">{{ test.title }}</h5>
+                <p class="text-muted mb-2">{{ test.description or 'Без описания' }}</p>
+              </div>
+              <div class="text-end">
+                <div class="badge badge-soft rounded-pill mb-2">
+                  {{ test.questions|length }} вопрос(ов)
+                </div>
+                <div class="text-muted small">
+                  {% if test.time_limit_minutes == 0 %}Без ограничения{% else %}{{ test.time_limit_minutes }} мин{% endif %}
+                </div>
+                <div class="text-muted small">Попыток: {{ test.max_attempts }}</div>
+              </div>
+            </div>
+
+            <div class="mt-auto d-flex gap-2 flex-wrap pt-3">
+              <a href="{{ url_for('edit_test', test_id=test.id) }}" class="btn btn-sm btn-warning">Редактировать</a>
+              <a href="{{ url_for('test_results', test_id=test.id) }}" class="btn btn-sm btn-info">Результаты</a>
+              <form method="post" action="{{ url_for('delete_test', test_id=test.id) }}" onsubmit="return confirm('Удалить тест и все связанные данные?');">
+                <button class="btn btn-sm btn-danger" type="submit">Удалить</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-secondary">Тестов пока нет.</div>
+{% endif %}
+{% endblock %}

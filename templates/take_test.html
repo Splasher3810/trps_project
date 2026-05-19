@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Прохождение теста{% endblock %}
+{% block content %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+      <div>
+        <h2 class="h4 mb-1">{{ test.title }}</h2>
+        <p class="text-muted mb-0">{{ test.description or 'Без описания' }}</p>
+      </div>
+      {% if seconds_left is not none %}
+        <div class="alert alert-warning mb-0 p-2 d-flex align-items-center gap-2" id="timer-box" style="min-width: 190px;">
+          <span class="text-muted">Осталось</span>
+          <strong id="timer"></strong>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<form method="post" id="test-form" class="card card-body shadow-sm">
+  {% for q in test.questions %}
+    <div class="mb-4 pb-3 border-bottom">
+      <h5>{{ loop.index }}. {{ q.text }}</h5>
+      <p class="text-muted mb-2">Баллы: {{ q.points }}</p>
+
+      {% if q.qtype == 'single_choice' %}
+        {% for opt in q.options %}
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="q_{{ q.id }}" value="{{ opt.id }}" id="opt_{{ opt.id }}">
+            <label class="form-check-label" for="opt_{{ opt.id }}">{{ opt.text }}</label>
+          </div>
+        {% endfor %}
+
+      {% elif q.qtype == 'multiple_choice' %}
+        {% for opt in q.options %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="q_{{ q.id }}" value="{{ opt.id }}" id="opt_{{ opt.id }}">
+            <label class="form-check-label" for="opt_{{ opt.id }}">{{ opt.text }}</label>
+          </div>
+        {% endfor %}
+
+      {% else %}
+        <input type="text" class="form-control" name="q_{{ q.id }}" placeholder="Введите ответ">
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <button class="btn btn-danger w-100 mt-2 py-2">Завершить тест</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+{% if seconds_left is not none %}
+<script>
+  let secondsLeft = {{ seconds_left }};
+  const timerEl = document.getElementById('timer');
+  const form = document.getElementById('test-form');
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function tick() {
+    timerEl.textContent = formatTime(secondsLeft);
+    if (secondsLeft <= 0) {
+      form.submit();
+      return;
+    }
+    secondsLeft -= 1;
+    setTimeout(tick, 1000);
+  }
+
+  tick();
+</script>
+{% endif %}
+{% endblock %}

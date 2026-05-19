@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <h3 class="card-title mb-1">Создать аккаунт</h3>
+          <p class="text-muted mb-0">Выберите роль и начните пользоваться тестами.</p>
+        </div>
+
+        <form method="post" class="mt-2">
+          <div class="mb-3">
+            <label class="form-label">Имя пользователя</label>
+            <input type="text" name="username" class="form-control form-control-lg" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Пароль</label>
+            <input type="password" name="password" class="form-control form-control-lg" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Роль</label>
+            <select name="role" class="form-select form-select-lg" required>
+              <option value="student">Учащийся</option>
+              <option value="teacher">Учитель</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-success w-100 py-2">Создать аккаунт</button>
+        </form>
+
+        <div class="mt-3 text-center">
+          <span class="text-muted">Уже есть аккаунт?</span>
+          <a href="{{ url_for('login') }}" class="ms-2">Войти</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

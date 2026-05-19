@@ -1,0 +1,101 @@
+﻿{% extends 'base.html' %}
+{% block title %}Редактировать вопрос{% endblock %}
+{% block content %}
+<h2 class="mb-3">Редактировать вопрос</h2>
+
+<form method="post" class="card card-body shadow-sm">
+  <div class="mb-3">
+    <label class="form-label">Текст вопроса</label>
+    <textarea name="text" class="form-control" rows="3" required>{{ question.text }}</textarea>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Тип вопроса</label>
+      <select name="qtype" id="qtype" class="form-select" required>
+        <option value="single_choice" {% if question.qtype == 'single_choice' %}selected{% endif %}>Одиночный выбор</option>
+        <option value="multiple_choice" {% if question.qtype == 'multiple_choice' %}selected{% endif %}>Множественный выбор</option>
+        <option value="text" {% if question.qtype == 'text' %}selected{% endif %}>Текстовый ответ</option>
+      </select>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Баллы</label>
+      <input type="number" name="points" class="form-control" min="0.1" step="0.1" value="{{ question.points }}" required>
+    </div>
+  </div>
+
+  <div id="choice-section">
+    <label class="form-label">Варианты ответа</label>
+    <div id="options-container" class="mb-2"></div>
+    <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="add-option-btn">Добавить вариант</button>
+  </div>
+
+  <div id="text-section" class="mb-3 d-none">
+    <label class="form-label">Эталонный ответ</label>
+    <input type="text" name="correct_text" class="form-control" value="{{ question.correct_text or '' }}">
+  </div>
+
+  <div>
+    <button class="btn btn-success">Сохранить изменения</button>
+    <a href="{{ url_for('edit_test', test_id=test.id) }}" class="btn btn-secondary">Назад</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const qtypeEl = document.getElementById('qtype');
+  const choiceSection = document.getElementById('choice-section');
+  const textSection = document.getElementById('text-section');
+  const optionsContainer = document.getElementById('options-container');
+  const addOptionBtn = document.getElementById('add-option-btn');
+
+  const existingOptions = [
+    {% for opt in question.options %}
+      { text: {{ opt.text|tojson }}, isCorrect: {{ 'true' if opt.is_correct else 'false' }} },
+    {% endfor %}
+  ];
+
+  function updateSections() {
+    const isText = qtypeEl.value === 'text';
+    choiceSection.classList.toggle('d-none', isText);
+    textSection.classList.toggle('d-none', !isText);
+  }
+
+  function addOption(value = '', checked = false) {
+    const idx = optionsContainer.children.length;
+    const row = document.createElement('div');
+    row.className = 'input-group mb-2';
+    row.innerHTML = `
+      <span class="input-group-text">
+        <input class="form-check-input mt-0" type="checkbox" name="option_correct[]" value="${idx}" ${checked ? 'checked' : ''}>
+      </span>
+      <input type="text" class="form-control" name="option_text[]" value="${value}" placeholder="Текст варианта">
+      <button type="button" class="btn btn-outline-danger">Удалить</button>
+    `;
+    row.querySelector('button').addEventListener('click', () => {
+      row.remove();
+      reindexOptions();
+    });
+    optionsContainer.appendChild(row);
+  }
+
+  function reindexOptions() {
+    [...optionsContainer.children].forEach((row, index) => {
+      row.querySelector('input[type="checkbox"]').value = index;
+    });
+  }
+
+  addOptionBtn.addEventListener('click', () => addOption());
+  qtypeEl.addEventListener('change', updateSections);
+
+  if (existingOptions.length) {
+    existingOptions.forEach(opt => addOption(opt.text, opt.isCorrect));
+  } else {
+    addOption();
+    addOption();
+  }
+
+  updateSections();
+</script>
+{% endblock %}

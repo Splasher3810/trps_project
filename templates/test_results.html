@@ -1,0 +1,36 @@
+﻿{% extends 'base.html' %}
+{% block title %}Результаты{% endblock %}
+{% block content %}
+<h2 class="mb-3">Результаты{% if test %} теста: {{ test.title }}{% else %} всех тестов{% endif %}</h2>
+
+{% if attempts %}
+<table class="table table-bordered align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Тест</th>
+      <th>Учащийся</th>
+      <th>Баллы</th>
+      <th>Дата</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for attempt in attempts %}
+      <tr>
+        <td>{{ attempt.test.title }}</td>
+        <td>{{ attempt.student.username }}</td>
+        <td>{{ '%.2f'|format(attempt.score) }} / {{ '%.2f'|format(attempt.total) }}</td>
+        <td>{{ attempt.completed_at }}</td>
+        <td>
+          <a href="{{ url_for('attempt_details', attempt_id=attempt.id) }}" class="btn btn-sm btn-info">Подробный отчёт</a>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="alert alert-secondary">Пока нет завершённых попыток.</div>
+{% endif %}
+
+<a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">Назад</a>
+{% endblock %}

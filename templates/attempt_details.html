@@ -1,0 +1,50 @@
+﻿{% extends 'base.html' %}
+{% block title %}Подробности попытки{% endblock %}
+{% block content %}
+<h2 class="mb-3">Подробный отчёт по попытке</h2>
+
+<div class="card card-body mb-4">
+  <p class="mb-1"><strong>Тест:</strong> {{ attempt.test.title }}</p>
+  <p class="mb-1"><strong>Учащийся:</strong> {{ attempt.student.username }}</p>
+  <p class="mb-1"><strong>Итог:</strong> {{ '%.2f'|format(attempt.score) }} / {{ '%.2f'|format(attempt.total) }}</p>
+  <p class="mb-0"><strong>Дата:</strong> {{ attempt.completed_at }}</p>
+</div>
+
+{% for q in attempt.test.questions %}
+  {% set ans = answers_map.get(q.id) %}
+  <div class="card mb-3 {% if ans and ans.is_correct %}border-success{% else %}border-danger{% endif %}">
+    <div class="card-body">
+      <h5>{{ loop.index }}. {{ q.text }}</h5>
+      <p class="text-muted">Баллы за вопрос: {{ q.points }}, получено: {{ '%.2f'|format(ans.points_awarded if ans else 0) }}</p>
+
+      {% if q.qtype == 'text' %}
+        <p><strong>Ответ учащегося:</strong> {{ ans.text_answer if ans else '-' }}</p>
+        <p><strong>Эталон:</strong> {{ q.correct_text }}</p>
+      {% else %}
+        <p><strong>Варианты:</strong></p>
+        <ul>
+          {% set selected_ids = (ans.selected_option_ids or '').split(',') if ans else [] %}
+          {% for opt in q.options %}
+            <li>
+              {{ opt.text }}
+              {% if opt.is_correct %}<span class="badge bg-success">Правильный</span>{% endif %}
+              {% if opt.id|string in selected_ids and opt.id|string != '' %}<span class="badge bg-primary">Выбран</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <p class="mb-0">
+        <strong>Статус:</strong>
+        {% if ans and ans.is_correct %}
+          <span class="text-success">Верно</span>
+        {% else %}
+          <span class="text-danger">Неверно</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+{% endfor %}
+
+<a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">Назад</a>
+{% endblock %}

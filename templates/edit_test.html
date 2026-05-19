@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Редактирование теста{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start gap-3 mb-3 flex-wrap">
+  <div>
+    <h2 class="mb-1">Редактирование теста</h2>
+    <p class="text-muted mb-0">{{ test.title }}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('add_question', test_id=test.id) }}" class="btn btn-success">Добавить вопрос</a>
+    <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">Назад</a>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-transparent border-0">
+    <h5 class="mb-0">Параметры</h5>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">Название</label>
+        <input type="text" name="title" class="form-control" value="{{ test.title }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Описание</label>
+        <textarea name="description" class="form-control" rows="4">{{ test.description }}</textarea>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Ограничение времени (минуты, 0 = без ограничения)</label>
+          <input type="number" min="0" name="time_limit_minutes" class="form-control" value="{{ test.time_limit_minutes }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Количество попыток</label>
+          <input type="number" min="1" name="max_attempts" class="form-control" value="{{ test.max_attempts }}" required>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-primary">Сохранить изменения</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+  <h4 class="mb-0">Вопросы теста</h4>
+  {% if test.questions %}<div class="text-muted small">Всего: {{ test.questions|length }}</div>{% endif %}
+</div>
+{% if test.questions %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Текст</th>
+          <th>Тип</th>
+          <th>Баллы</th>
+          <th style="width: 220px;">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q in test.questions %}
+          <tr>
+            <td>{{ q.text }}</td>
+            <td>
+              {% if q.qtype == 'single_choice' %}Одиночный выбор{% elif q.qtype == 'multiple_choice' %}Множественный выбор{% else %}Текстовый{% endif %}
+            </td>
+            <td>{{ q.points }}</td>
+            <td>
+              <a href="{{ url_for('edit_question', question_id=q.id) }}" class="btn btn-sm btn-warning">Редактировать</a>
+              <form method="post" action="{{ url_for('delete_question', question_id=q.id) }}" class="d-inline" onsubmit="return confirm('Удалить вопрос?');">
+                <button class="btn btn-sm btn-danger" type="submit">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-secondary">В этом тесте пока нет вопросов.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+﻿{% extends 'base.html' %}
+{% block title %}Кабинет учащегося{% endblock %}
+{% block content %}
+<h2 class="mb-3">Доступные тесты</h2>
+
+{% if tests %}
+  <div class="row g-3">
+    {% for test in tests %}
+      <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body d-flex flex-column">
+            <h5>{{ test.title }}</h5>
+            <p class="text-muted">{{ test.description or 'Без описания' }}</p>
+            <p class="mb-1"><strong>Ограничение:</strong> {{ 'Без ограничения' if test.time_limit_minutes == 0 else test.time_limit_minutes ~ ' мин' }}</p>
+            <p><strong>Попыток:</strong> {{ test.max_attempts }}</p>
+            <form method="post" action="{{ url_for('start_test', test_id=test.id) }}" class="mt-auto">
+              <button class="btn btn-success">Начать тест</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">Нет доступных тестов (все попытки исчерпаны или тестов пока нет).</div>
+{% endif %}
+{% endblock %}
